@@ -346,7 +346,7 @@ app.all("/postback", transactionsController.handlePostback);
 // Ad postback → Meta Conversions API
 app.use("/api/adpostback", facebookRouter);
 
-// Campaign controls → CreatorTraffic
+// Campaign controls
 app.use("/api/campaigns", campaignRouter);
 
 // 404 fallback

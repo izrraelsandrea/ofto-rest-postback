@@ -2,12 +2,12 @@ const { Router } = require("express");
 
 const router = Router();
 
-const CT_BASE_URL = "https://ads.creatortraffic.com/api/v1";
+const CAMPAIGN_API_URL = "https://ads.creatortraffic.com/api/v1";
 
 /**
  * GET or POST /api/campaigns/pause
  *
- * Pauses a CreatorTraffic campaign.
+ * Pauses a campaign.
  *
  * GET:  ?campaign_name=...
  * POST: { "campaign_name": "..." }  ({ "campaign": { "name": "..." } } also works)
@@ -18,7 +18,7 @@ const pauseCampaign = async (req, res) => {
     console.error("[campaigns] CREATORTRAFFIC_API_KEY not configured");
     return res
       .status(500)
-      .json({ error: "CreatorTraffic integration not configured" });
+      .json({ error: "Campaign integration not configured" });
   }
 
   const campaignName =
@@ -38,8 +38,8 @@ const pauseCampaign = async (req, res) => {
   }
 
   try {
-    const ctRes = await fetch(
-      `${CT_BASE_URL}/campaigns/${encodeURIComponent(campaignName)}/pause`,
+    const upstreamRes = await fetch(
+      `${CAMPAIGN_API_URL}/campaigns/${encodeURIComponent(campaignName)}/pause`,
       {
         method: "POST",
         headers: {
@@ -50,28 +50,22 @@ const pauseCampaign = async (req, res) => {
       },
     );
 
-    const text = await ctRes.text();
-    let details = text;
-    try {
-      details = JSON.parse(text);
-    } catch {
-      // not JSON — return the raw text
-    }
+    const text = await upstreamRes.text();
 
-    if (!ctRes.ok) {
+    if (!upstreamRes.ok) {
       console.error(
-        `[campaigns] pause "${campaignName}" failed: ${ctRes.status} ${text}`,
+        `[campaigns] pause "${campaignName}" failed: ${upstreamRes.status} ${text}`,
       );
       return res
-        .status(ctRes.status)
-        .json({ error: "CreatorTraffic API error", details });
+        .status(upstreamRes.status)
+        .json({ error: "Failed to pause campaign" });
     }
 
     console.log(`[campaigns] paused "${campaignName}"`);
-    return res.json({ success: true, campaign_name: campaignName, details });
+    return res.json({ success: true, campaign_name: campaignName });
   } catch (err) {
     console.error(`[campaigns] pause "${campaignName}" error:`, err.message);
-    return res.status(502).json({ error: "Failed to reach CreatorTraffic" });
+    return res.status(502).json({ error: "Failed to pause campaign" });
   }
 };
 
