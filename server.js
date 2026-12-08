@@ -6,6 +6,7 @@ const morgan = require("morgan");
 const { rateLimit } = require("express-rate-limit");
 const transactionsController = require("./controllers/transactionsController");
 const facebookRouter = require("./routes/facebookRouter");
+const campaignRouter = require("./routes/campaignRouter");
 
 const app = express();
 
@@ -344,6 +345,9 @@ app.all("/postback", transactionsController.handlePostback);
 
 // Ad postback → Meta Conversions API
 app.use("/api/adpostback", facebookRouter);
+
+// Campaign controls → CreatorTraffic
+app.use("/api/campaigns", campaignRouter);
 
 // 404 fallback
 app.use((req, res) => res.status(404).json({ error: "Not found" }));
