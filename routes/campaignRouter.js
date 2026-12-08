@@ -5,21 +5,14 @@ const router = Router();
 const CT_BASE_URL = "https://ads.creatortraffic.com/api/v1";
 
 /**
- * POST /api/campaigns/pause
+ * GET or POST /api/campaigns/pause
  *
  * Pauses a CreatorTraffic campaign.
  *
- * Body: { "campaign_name": "..." }  ({ "campaign": { "name": "..." } } also works)
- *
- * If CAMPAIGN_WEBHOOK_SECRET is set, callers must send it in the
- * X-Webhook-Secret header.
+ * GET:  ?campaign_name=...
+ * POST: { "campaign_name": "..." }  ({ "campaign": { "name": "..." } } also works)
  */
-router.post("/pause", async (req, res) => {
-  const secret = process.env.CAMPAIGN_WEBHOOK_SECRET;
-  if (secret && req.get("x-webhook-secret") !== secret) {
-    return res.status(401).json({ error: "Unauthorized" });
-  }
-
+const pauseCampaign = async (req, res) => {
   const apiKey = process.env.CREATORTRAFFIC_API_KEY;
   if (!apiKey) {
     console.error("[campaigns] CREATORTRAFFIC_API_KEY not configured");
@@ -28,7 +21,10 @@ router.post("/pause", async (req, res) => {
       .json({ error: "CreatorTraffic integration not configured" });
   }
 
-  const campaignName = req.body?.campaign_name ?? req.body?.campaign?.name;
+  const campaignName =
+    req.query.campaign_name ??
+    req.body?.campaign_name ??
+    req.body?.campaign?.name;
 
   // "." and ".." would change the upstream path even after encoding
   if (
@@ -77,6 +73,8 @@ router.post("/pause", async (req, res) => {
     console.error(`[campaigns] pause "${campaignName}" error:`, err.message);
     return res.status(502).json({ error: "Failed to reach CreatorTraffic" });
   }
-});
+};
+
+router.route("/pause").get(pauseCampaign).post(pauseCampaign);
 
 module.exports = router;
